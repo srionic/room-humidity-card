@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>room-humidity-card Demo</title>
+<style>body{background:#111;font:14px Roboto,sans-serif;--primary-text-color:#e1e1e1;--secondary-text-color:#9b9b9b;--card-background-color:#1c1c1c;--state-icon-color:#44739e;--primary-color:#03a9f4}
+#out{width:542px;display:grid;gap:8px} #out.narrow{width:340px} ha-card{display:block;background:var(--card-background-color);border:1px solid #333;border-radius:12px}</style>
+<div id="out"></div>
+<script type="module">
+customElements.define("ha-card", class extends HTMLElement {});
+customElements.define("ha-icon", class extends HTMLElement { connectedCallback(){ this.style.cssText="width:var(--mdc-icon-size);height:var(--mdc-icon-size);background:currentColor;border-radius:50%"; } });
+await import("../room-humidity-card.js");
+const s=(state,u)=>({state:String(state),attributes:{unit_of_measurement:u}});
+const rooms=[["Gred",3,89,{show_bar:false}],["Küche",21,45],["Kleiderk.",13,53],["SZ",19,44],["Schwül",24,72],["Trocken",22,25],["Offline","unavailable","unavailable"],["Kalt (Lüften schadet)",4,60]];
+const states={"sensor.to":s(3,"°C"),"sensor.ho":s(89,"%")};
+rooms.forEach(([,t,h],i)=>{states[`sensor.t${i}`]=s(t,"°C");states[`sensor.h${i}`]=s(h,"%")});
+const hass={states,locale:{language:"de",number_format:"language"},formatEntityState:o=>isNaN(o.state)?"Nicht verfügbar":`${o.state} ${o.attributes.unit_of_measurement}`};
+rooms.forEach(([name,,,x],i)=>{const c=document.createElement("room-humidity-card");c.setConfig({name,temperature:`sensor.t${i}`,humidity:`sensor.h${i}`,outdoor_temperature:"sensor.to",outdoor_humidity:"sensor.ho",...x});c.hass=hass;out.append(c)});
+</script>
